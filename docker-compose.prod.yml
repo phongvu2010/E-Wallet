@@ -39,10 +39,17 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      args:
+        SECRET_GATEWAY_URL: ${SECRET_GATEWAY_URL:-http://host.docker.internal:8080}
     container_name: credit_wallet_api_prod
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     env_file:
-      - .env
+      - path: .env
+        required: false        # không bắt buộc phải có file .env nữa
     environment:
+      SECRET_API_URL: ${SECRET_GATEWAY_URL:-http://host.docker.internal:8080}/api/v1/secrets
+      SECRET_TOKEN: ${SECRET_TOKEN}
       DEBUG: ${DEBUG:-false}
       PROJECT_NAME: ${PROJECT_NAME:-"Credit Wallet 2.0 API"}
       WORKERS: ${WORKERS:-4}
